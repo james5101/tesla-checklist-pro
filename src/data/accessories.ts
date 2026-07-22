@@ -5,9 +5,8 @@
  * See docs/accessories-research-brief.md for the full research pass + citations
  * that didn't make the cut.
  *
- * Shipping dark (not in sitemap, not linked from nav) until Amazon Associates
- * is approved. When ready to monetize, populate `affiliate` on each item and
- * wire the sitemap/nav entries.
+ * Live and monetized: in the sitemap and main nav, with Amazon Associates
+ * affiliate links (`tag=teslachecklis-20`) populated on every recommended item.
  *
  * Confidence tiers (HIGH / MEDIUM) are internal — they don't render on the
  * page, but they drive prioritization on future content refreshes.
@@ -55,7 +54,8 @@ export interface Accessory {
   addon?: AccessoryAddon;
   /** Internal research confidence. Not rendered. */
   confidence: 'HIGH' | 'MEDIUM';
-  /** Affiliate slot — empty until Amazon Associates is approved. */
+  /** Affiliate link. Optional in the type, but populated on all live items;
+   *  items without one are omitted from Product JSON-LD on the page. */
   affiliate?: { provider: string; url: string };
 }
 
