@@ -423,7 +423,11 @@ function SkipCard({ item, index }: { item: SkipItem; index: number }) {
 export default function Accessories() {
   const isMobile = useIsMobile();
 
-  // Schema.org ItemList — populated for later, harmless under noindex.
+  // Schema.org ItemList of Products. Google requires offers, review, or
+  // aggregateRating on every Product — each item carries an AggregateOffer
+  // built from its on-page price range and affiliate link. If either is
+  // missing (unparseable range, no affiliate URL), the entry degrades to a
+  // plain ListItem so we never emit an offer-less Product again.
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ItemList',
@@ -432,16 +436,30 @@ export default function Accessories() {
       'Eight Tesla accessories backed by at least two independent owner-forum threads each. Plus five commonly marketed items owners say to skip.',
     itemListOrder: 'https://schema.org/ItemListOrderAscending',
     numberOfItems: ACCESSORIES.length,
-    itemListElement: ACCESSORIES.map((item, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      item: {
-        '@type': 'Product',
-        name: item.name,
-        category: CATEGORY_LABELS[item.category],
-        brand: item.brands.map((b) => ({ '@type': 'Brand', name: b })),
-      },
-    })),
+    itemListElement: ACCESSORIES.map((item, i) => {
+      const priceMatch = item.priceRange.match(/\$(\d+)\s*[–-]\s*\$(\d+)/);
+      if (!priceMatch || !item.affiliate) {
+        return { '@type': 'ListItem', position: i + 1, name: item.name };
+      }
+      return {
+        '@type': 'ListItem',
+        position: i + 1,
+        item: {
+          '@type': 'Product',
+          name: item.name,
+          description: item.blurb,
+          category: CATEGORY_LABELS[item.category],
+          brand: item.brands.map((b) => ({ '@type': 'Brand', name: b })),
+          offers: {
+            '@type': 'AggregateOffer',
+            priceCurrency: 'USD',
+            lowPrice: Number(priceMatch[1]),
+            highPrice: Number(priceMatch[2]),
+            url: item.affiliate.url,
+          },
+        },
+      };
+    }),
   };
 
   useSeo({
