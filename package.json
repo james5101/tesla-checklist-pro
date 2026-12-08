@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "build": "npm run build:checklist && tsc -b && vite build",
+    "preview": "vite preview",
+    "build:checklist": "node scripts/build-checklist-pdf.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
