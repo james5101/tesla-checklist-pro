@@ -1,3 +1,6 @@
+import { track } from '@vercel/analytics';
+import { ChecklistAccessories } from '../components/ChecklistAccessories';
+import type { ModelId } from '../data/accessories';
 import { Link, useParams, Navigate } from 'react-router-dom';
 import { Nav, Footer } from './Marketing';
 import { useSeo } from '../hooks/useSeo';
@@ -579,8 +582,8 @@ export default function ModelLanding() {
 
 function ModelLandingContent({ model }: { model: ModelCopy }) {
   const isMobile = useIsMobile();
-  const title = `${model.name} delivery checklist — 147 points to inspect before you sign`;
-  const description = `${model.name} delivery inspection checklist: 147 points sourced from owner forums. Covers ${model.tagline}. Free PDF export, no signup.`;
+  const title = `${model.name} delivery checklist — free browser checklist and PDF`;
+  const description = `${model.name} delivery checklist with model-specific delivery notes. Open the simple 24-item checklist or download a free printable PDF. No signup.`;
   const canonical = `https://teslachecklistpro.com/${model.slug}`;
 
   const jsonLd = {
@@ -650,7 +653,7 @@ function ModelLandingContent({ model }: { model: ModelCopy }) {
                   maxWidth: 620,
                 }}
               >
-                {model.intro}
+                Start with our 24-item delivery checklist in your browser, or download the two-page PDF. Use the {model.name} notes below for extra checks specific to your car. The detailed inspection tool is also available if you want to go further.
               </p>
               <div
                 style={{
@@ -661,15 +664,18 @@ function ModelLandingContent({ model }: { model: ModelCopy }) {
                 }}
               >
                 <Link
-                  to="/app"
+                  to={`/app?model=${model.silhouetteId}`}
+                  onClick={() => track("checklist_open", { model: model.silhouetteId, placement: "model_landing" })}
                   className="btn btn--primary"
                   style={{ padding: '14px 22px', fontSize: 14 }}
                 >
-                  Start my {model.name} inspection →
+                  Open checklist →
                 </Link>
-                <Link to="/" className="btn" style={{ padding: '14px 22px', fontSize: 14 }}>
-                  All models
-                </Link>
+                <a href="/tesla-delivery-checklist.pdf" download className="btn btn--primary"
+                  style={{ padding: '14px 22px', fontSize: 14 }}
+                  onClick={() => track('checklist_pdf_download', { model: model.silhouetteId, placement: 'model_landing' })}>
+                  Download PDF ↓
+                </a>
               </div>
             </div>
             {!isMobile && (
@@ -812,7 +818,7 @@ function ModelLandingContent({ model }: { model: ModelCopy }) {
               maxWidth: 720,
             }}
           >
-            {model.name}-specific issues the 147-point walk catches.
+            Extra checks for your {model.name}.
           </h2>
           <div
             style={{
@@ -975,23 +981,25 @@ function ModelLandingContent({ model }: { model: ModelCopy }) {
               maxWidth: 640,
             }}
           >
-            Ready to walk your {model.name}?
+            Ready for your {model.name} delivery?
           </h2>
           <p style={{ fontSize: isMobile ? 15 : 16, color: 'var(--fg-1)', marginTop: 12, maxWidth: 560 }}>
-            Free, no signup, works offline once loaded. Export a PDF to hand to your advisor if
-            anything gets flagged.
+            Use the checklist on your phone or take a blank copy on paper. Both are free, with no signup.
           </p>
           <div style={{ marginTop: 24, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <Link
-              to="/app"
+              to={`/app?model=${model.silhouetteId}`}
+                  onClick={() => track("checklist_open", { model: model.silhouetteId, placement: "model_landing" })}
               className="btn btn--primary"
               style={{ padding: '14px 22px', fontSize: 14 }}
             >
-              Start my {model.name} inspection →
+              Open checklist →
             </Link>
-            <Link to="/" className="btn" style={{ padding: '14px 22px', fontSize: 14 }}>
-              All models
-            </Link>
+            <a href="/tesla-delivery-checklist.pdf" download className="btn btn--primary"
+                  style={{ padding: '14px 22px', fontSize: 14 }}
+                  onClick={() => track('checklist_pdf_download', { model: model.silhouetteId, placement: 'model_landing' })}>
+                  Download PDF ↓
+                </a>
           </div>
           <div
             className="eyebrow"
@@ -1004,6 +1012,7 @@ function ModelLandingContent({ model }: { model: ModelCopy }) {
           </div>
         </div>
       </section>
+      <div style={container}><ChecklistAccessories model={model.silhouetteId as ModelId} placement="model_landing_end" /></div>
       <Footer />
     </>
   );

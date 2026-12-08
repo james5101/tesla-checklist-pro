@@ -17,7 +17,7 @@ export function InfoPage({
   title,
   lede,
   children,
-  ctaLabel = 'Start my inspection →',
+  ctaLabel = 'View checklist →',
   ctaTo = '/app',
 }: InfoPageProps) {
   const isMobile = useIsMobile();
